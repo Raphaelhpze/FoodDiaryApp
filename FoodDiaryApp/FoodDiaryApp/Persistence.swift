@@ -1,0 +1,49 @@
+//
+//  Persistence.swift
+//  FoodDiaryApp
+//
+//  Created by AI Assistant on 2024-08-21.
+//
+
+import CoreData
+
+struct PersistenceController {
+    static let shared = PersistenceController()
+
+    static var preview: PersistenceController = {
+        let result = PersistenceController(inMemory: true)
+        let viewContext = result.container.viewContext
+        
+        // Create sample data for previews
+        let sampleFood = FoodEntry(context: viewContext)
+        sampleFood.id = UUID()
+        sampleFood.name = "苹果"
+        sampleFood.foodDescription = "一个中等大小的红苹果"
+        sampleFood.calories = 95
+        sampleFood.timestamp = Date()
+        sampleFood.aiSuggestion = "苹果富含维生素C和纤维，是很好的健康零食选择。"
+        
+        do {
+            try viewContext.save()
+        } catch {
+            let nsError = error as NSError
+            fatalError("Unresolved error \(nsError), \(nsError.userInfo)")
+        }
+        return result
+    }()
+
+    let container: NSPersistentContainer
+
+    init(inMemory: Bool = false) {
+        container = NSPersistentContainer(name: "FoodDiary")
+        if inMemory {
+            container.persistentStoreDescriptions.first!.url = URL(fileURLWithPath: "/dev/null")
+        }
+        container.loadPersistentStores(completionHandler: { (storeDescription, error) in
+            if let error = error as NSError? {
+                fatalError("Unresolved error \(error), \(error.userInfo)")
+            }
+        })
+        container.viewContext.automaticallyMergesChangesFromParent = true
+    }
+}
